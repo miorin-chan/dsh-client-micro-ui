@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## 0.1.0
+
+- Initial release extracting shared client micro-UI primitives into subpath exports:
+  - `./script-runs`: `scriptRuns`, `SCRIPT_BALANCE_CSS`, `scriptBalanceCss`, `ScriptClass`,
+    `ScriptRun` (zero React imports).
+  - `./balanced-text`: `BalancedText`, `BalancedTextProps`.
+  - `./title-marquee`: `useTitleMarquee`, `TitleMarqueeOptions`, `TitleMarqueeHandle`
+    (including unmount `cancelAnimationFrame` cleanup).
+  - `./pointer-list-drag`: `dragIntent`, `dragPlacement`, `rowOffset`, `usePointerListDrag`,
+    and types (with optional-chained pointer capture guards).

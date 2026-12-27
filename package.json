@@ -1,0 +1,89 @@
+{
+  "name": "@miorin/dsh-client-micro-ui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Shared cross-script title balancing, title marquee, and pointer-capture list drag primitives for DeepSeek Harness client plugins.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "typography",
+    "marquee",
+    "drag",
+    "react"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./script-runs": {
+      "types": "./dist/script-runs.d.ts",
+      "default": "./dist/script-runs.js"
+    },
+    "./balanced-text": {
+      "types": "./dist/balanced-text.d.ts",
+      "default": "./dist/balanced-text.js"
+    },
+    "./title-marquee": {
+      "types": "./dist/title-marquee.d.ts",
+      "default": "./dist/title-marquee.js"
+    },
+    "./pointer-list-drag": {
+      "types": "./dist/pointer-list-drag.d.ts",
+      "default": "./dist/pointer-list-drag.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh.md",
+    "DESIGN.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mts",
+    "prepare": "npm run build 1>&2",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "node --test test/*.test.mts",
+    "test": "npm run build && npm run test:unit",
+    "check": "npm run build && npm run typecheck && npm run test:unit && node scripts/build.mts --check"
+  },
+  "devDependencies": {
+    "@types/jsdom": "21.1.7",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-client-micro-ui.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-client-micro-ui#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-client-micro-ui/issues"
+  }
+}
