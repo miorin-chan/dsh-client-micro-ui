@@ -38,6 +38,34 @@
     "./lazy-panel": {
       "types": "./dist/lazy-panel.d.ts",
       "default": "./dist/lazy-panel.js"
+    },
+    "./device": {
+      "types": "./dist/device.d.ts",
+      "default": "./dist/device.js"
+    },
+    "./platform-icon": {
+      "types": "./dist/platform-icon.d.ts",
+      "default": "./dist/platform-icon.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "default": "./dist/media.js"
+    },
+    "./use-media": {
+      "types": "./dist/use-media.d.ts",
+      "default": "./dist/use-media.js"
+    },
+    "./keyboard": {
+      "types": "./dist/keyboard.d.ts",
+      "default": "./dist/keyboard.js"
+    },
+    "./portal": {
+      "types": "./dist/portal.d.ts",
+      "default": "./dist/portal.js"
+    },
+    "./style": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/style.js"
     }
   },
   "files": [

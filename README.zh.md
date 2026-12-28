@@ -27,6 +27,20 @@ pnpm add -D @miorin/dsh-client-micro-ui
 - `@miorin/dsh-client-micro-ui/lazy-panel`：导出 `createLazyPart`、`LazyPanel` 与对应类型，
   配合 `scripts/build.mts` 生成的懒加载块（`client.panel.js` / `__DSH_LOAD_PANEL__`）实现启动后预取、
   300ms 延迟等待文案、失败重试与卸载忽略迟到响应。
-- `@miorin/dsh-client-micro-ui`：聚合再导出以上五个子路径。
+- `@miorin/dsh-client-micro-ui/device`：纯 TypeScript（零 React 依赖），导出 `Platform`、
+  `PLATFORMS`、`isPlatform`、`presetPlatforms`、`suits`、`homePlatform`、`isPhone` 与 `devicePlatform`。
+- `@miorin/dsh-client-micro-ui/platform-icon`：导出 `PlatformIcon` 与 `PlatformIconProps`，
+  渲染四种 24x24 `currentColor` `aria-hidden` 设备 SVG 图标。
+- `@miorin/dsh-client-micro-ui/media`：纯 TypeScript（零 React 依赖），导出 `REDUCED_MOTION_QUERY`、
+  `matchesMedia`、`prefersReducedMotion` 与 `observeMediaQuery`，在 `matchMedia` 缺失或抛错时安全降级。
+- `@miorin/dsh-client-micro-ui/use-media`：导出 `useMediaQuery` 与 `usePrefersReducedMotion`。
+- `@miorin/dsh-client-micro-ui/keyboard`：纯 TypeScript（零 React 依赖），导出 `isApplePlatform`、
+  `isPrimaryModifier`、`isExclusiveModifier`、`hasAnyModifier`、`hasNoModifiers`、`isComposingEvent`、
+  `observeModifier` 与 `observePrimaryModifier`。
+- `@miorin/dsh-client-micro-ui/portal`：导出 `createPortal`，
+  按调用解析 ESM / CJS / 嵌套 `default` 的 `react-dom` 模块形态，仅在 `key !== undefined` 时透传 `key`。
+- `@miorin/dsh-client-micro-ui/style`：纯 TypeScript（零 React 依赖），导出 `mountPluginStyle`，
+  按 `(doc.head, key ?? pluginId)` 引用计数挂载、更新与幂等移除 `<style>`（不调用 `querySelector`）。
+- `@miorin/dsh-client-micro-ui`：聚合再导出以上十二个子路径。
 
 完整示例与开发命令见 [README.md](README.md)。

@@ -28,7 +28,14 @@ npm install --save-dev @miorin/dsh-client-micro-ui
 | `@miorin/dsh-client-micro-ui/title-marquee` | `useTitleMarquee`, `TitleMarqueeOptions`, `TitleMarqueeHandle` | Yes |
 | `@miorin/dsh-client-micro-ui/pointer-list-drag` | `dragIntent`, `dragPlacement`, `rowOffset`, `usePointerListDrag`, and types | Yes |
 | `@miorin/dsh-client-micro-ui/lazy-panel` | `createLazyPart`, `LazyPanel`, `PanelFile`, `LazyPart`, `RetryButtonProps`, `LazyPanelProps` | Yes |
-| `@miorin/dsh-client-micro-ui` | Re-exports all of the above | Yes |
+| `@miorin/dsh-client-micro-ui/device` | `Platform`, `PLATFORMS`, `isPlatform`, `presetPlatforms`, `suits`, `homePlatform`, `isPhone`, `devicePlatform`, and types | No |
+| `@miorin/dsh-client-micro-ui/platform-icon` | `PlatformIcon`, `PlatformIconProps` | Yes |
+| `@miorin/dsh-client-micro-ui/media` | `REDUCED_MOTION_QUERY`, `matchesMedia`, `prefersReducedMotion`, `observeMediaQuery`, and types | No |
+| `@miorin/dsh-client-micro-ui/use-media` | `useMediaQuery`, `usePrefersReducedMotion` | Yes |
+| `@miorin/dsh-client-micro-ui/keyboard` | `isApplePlatform`, `isPrimaryModifier`, `isExclusiveModifier`, `hasAnyModifier`, `hasNoModifiers`, `isComposingEvent`, `observeModifier`, `observePrimaryModifier`, and types | No |
+| `@miorin/dsh-client-micro-ui/portal` | `createPortal` | Yes (`react-dom`) |
+| `@miorin/dsh-client-micro-ui/style` | `mountPluginStyle`, `MountPluginStyleOptions` | No |
+| `@miorin/dsh-client-micro-ui` | Re-exports all of the above | Yes (`react-dom`) |
 
 ## Usage
 
@@ -117,6 +124,48 @@ function Entry({
 }) {
   return <LazyPanel part={part} t={t} Button={Button}>{Panel => <Panel />}</LazyPanel>
 }
+```
+
+### Device detection and icons
+
+```tsx
+import { devicePlatform, suits } from '@miorin/dsh-client-micro-ui/device'
+import { PlatformIcon } from '@miorin/dsh-client-micro-ui/platform-icon'
+
+const device = devicePlatform(navigator)
+if (suits(['macos', 'windows'], device) && device) {
+  render(<PlatformIcon platform={device} size={16} />)
+}
+```
+
+### Media queries
+
+```ts
+import { prefersReducedMotion } from '@miorin/dsh-client-micro-ui/media'
+import { useMediaQuery } from '@miorin/dsh-client-micro-ui/use-media'
+
+const reduced = prefersReducedMotion()
+const compact = useMediaQuery('(max-width: 720px)', false)
+```
+
+### Keyboard modifiers and composition
+
+```ts
+import { isComposingEvent, isPrimaryModifier, observePrimaryModifier } from '@miorin/dsh-client-micro-ui/keyboard'
+
+const observer = observePrimaryModifier(held => setArmed(held))
+// In a keydown handler:
+if (!isComposingEvent(event) && isPrimaryModifier(event)) save()
+```
+
+### Portal and reference-counted styles
+
+```ts
+import { createPortal } from '@miorin/dsh-client-micro-ui/portal'
+import { mountPluginStyle } from '@miorin/dsh-client-micro-ui/style'
+
+const unmount = mountPluginStyle('my-plugin', '.my-plugin { display: block; }')
+const node = createPortal(children, document.body)
 ```
 
 ## Development
