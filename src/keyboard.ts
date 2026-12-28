@@ -132,22 +132,32 @@ export function observeModifier(
     if (held && !predicate(event as unknown as ModifierEventLike)) set(false)
   }
   const reset = () => set(false)
-  const controller = new AbortController()
-  const { signal } = controller
-  win.addEventListener('keydown', onKey, { capture: true, passive: true, signal })
-  win.addEventListener('keyup', onKey, { capture: true, passive: true, signal })
-  win.addEventListener('pointermove', onPointer, { capture: true, passive: true, signal })
-  win.addEventListener('pointerdown', onPointer, { capture: true, passive: true, signal })
-  win.addEventListener('mousedown', onPointer, { capture: true, passive: true, signal })
-  win.addEventListener('blur', reset, { signal })
-  win.addEventListener('focus', reset, { signal })
-  if (doc && typeof doc.addEventListener === 'function') {
-    doc.addEventListener('visibilitychange', reset, { signal })
+  const captureOptions = { capture: true, passive: true }
+  win.addEventListener('keydown', onKey, captureOptions)
+  win.addEventListener('keyup', onKey, captureOptions)
+  win.addEventListener('pointermove', onPointer, captureOptions)
+  win.addEventListener('pointerdown', onPointer, captureOptions)
+  win.addEventListener('mousedown', onPointer, captureOptions)
+  win.addEventListener('blur', reset)
+  win.addEventListener('focus', reset)
+  const docTarget = doc && typeof doc.addEventListener === 'function' ? doc : undefined
+  if (docTarget) {
+    docTarget.addEventListener('visibilitychange', reset)
   }
+  let disposed = false
   return {
     reset,
     dispose() {
-      controller.abort()
+      if (disposed) return
+      disposed = true
+      win.removeEventListener('keydown', onKey, captureOptions)
+      win.removeEventListener('keyup', onKey, captureOptions)
+      win.removeEventListener('pointermove', onPointer, captureOptions)
+      win.removeEventListener('pointerdown', onPointer, captureOptions)
+      win.removeEventListener('mousedown', onPointer, captureOptions)
+      win.removeEventListener('blur', reset)
+      win.removeEventListener('focus', reset)
+      docTarget?.removeEventListener('visibilitychange', reset)
       held = false
     },
   }

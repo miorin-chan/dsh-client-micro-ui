@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { JSDOM } from 'jsdom'
 import {
   hasAnyModifier,
   hasNoModifiers,
@@ -167,4 +168,103 @@ test('observePrimaryModifier supports structural doc stubs and explicit eventDoc
   win.dispatchEvent(makeKeyEvent('keydown', { ctrlKey: true }))
   assert.deepEqual(seen2, [true])
   observer2.dispose()
+})
+
+test('observeModifier works across realms with JSDOM window and document', () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>')
+  try {
+    const { window: win } = dom
+    const doc = win.document
+    assert.notEqual(globalThis.AbortController, win.AbortController)
+
+    const removedWin: Array<[string, EventListenerOptions | boolean | undefined]> = []
+    const removedDoc: Array<[string, EventListenerOptions | boolean | undefined]> = []
+    const origWinRemove = win.removeEventListener.bind(win)
+    const origDocRemove = doc.removeEventListener.bind(doc)
+    win.removeEventListener = ((
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: EventListenerOptions | boolean,
+    ) => {
+      removedWin.push([type, options])
+      origWinRemove(type, listener, options)
+    }) as typeof win.removeEventListener
+    doc.removeEventListener = ((
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: EventListenerOptions | boolean,
+    ) => {
+      removedDoc.push([type, options])
+      origDocRemove(type, listener, options)
+    }) as typeof doc.removeEventListener
+
+    const makeDomPointer = (type: string, metaKey: boolean) =>
+      Object.assign(new win.Event(type), {
+        metaKey,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+      })
+
+    const seen: boolean[] = []
+    const observer = observeModifier(e => e.metaKey && !e.ctrlKey, value => { seen.push(value) }, { win, doc })
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(new win.KeyboardEvent('keyup', { metaKey: false }))
+    assert.deepEqual(seen, [true, false])
+
+    // Pointer reconciliation clears stuck state only when predicate turns false.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(makeDomPointer('pointermove', true))
+    assert.deepEqual(seen, [true, false, true])
+    win.dispatchEvent(makeDomPointer('pointermove', false))
+    assert.deepEqual(seen, [true, false, true, false])
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(makeDomPointer('pointerdown', false))
+    assert.deepEqual(seen, [true, false, true, false, true, false])
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(new win.MouseEvent('mousedown', { metaKey: false }))
+    assert.deepEqual(seen, [true, false, true, false, true, false, true, false])
+
+    // Window blur, window focus, and document visibilitychange all reset held state.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(new win.Event('blur'))
+    assert.deepEqual(seen, [true, false, true, false, true, false, true, false, true, false])
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    win.dispatchEvent(new win.Event('focus'))
+    assert.deepEqual(seen, [true, false, true, false, true, false, true, false, true, false, true, false])
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    doc.dispatchEvent(new win.Event('visibilitychange'))
+    assert.deepEqual(seen, [true, false, true, false, true, false, true, false, true, false, true, false, true, false])
+
+    // Disposing while held clears internal state without notifying, removes every listener once, and is idempotent.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    const countAfterHold = seen.length
+    observer.dispose()
+    observer.dispose()
+    observer.reset()
+    assert.equal(seen.length, countAfterHold)
+    const captureOptions = { capture: true, passive: true }
+    assert.deepEqual(removedWin, [
+      ['keydown', captureOptions],
+      ['keyup', captureOptions],
+      ['pointermove', captureOptions],
+      ['pointerdown', captureOptions],
+      ['mousedown', captureOptions],
+      ['blur', undefined],
+      ['focus', undefined],
+    ])
+    assert.deepEqual(removedDoc, [['visibilitychange', undefined]])
+
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: false }))
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { metaKey: true }))
+    doc.dispatchEvent(new win.Event('visibilitychange'))
+    assert.equal(seen.length, countAfterHold)
+  } finally {
+    dom.window.close()
+  }
 })
