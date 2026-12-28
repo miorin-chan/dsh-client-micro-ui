@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "description": "Shared cross-script title balancing, title marquee, and pointer-capture list drag primitives for DeepSeek Harness client plugins.",
+  "description": "Shared cross-script title balancing, title marquee, pointer-capture list drag, and deferred panel loading primitives for DeepSeek Harness client plugins.",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -34,6 +34,10 @@
     "./pointer-list-drag": {
       "types": "./dist/pointer-list-drag.d.ts",
       "default": "./dist/pointer-list-drag.js"
+    },
+    "./lazy-panel": {
+      "types": "./dist/lazy-panel.d.ts",
+      "default": "./dist/lazy-panel.js"
     }
   },
   "files": [

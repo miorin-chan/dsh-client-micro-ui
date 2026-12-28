@@ -10,7 +10,9 @@
 - 单行标题悬停跑马灯 `useTitleMarquee`，此前分散在 `dsh-workspace-switcher` 与 `dsh-preview-file-navigation` 中，
   后者还漏掉了卸载时的 `cancelAnimationFrame` 清理；
 - 一维纵向指针捕获列表拖拽排序几何与 Hook，此前在 `dsh-model-presets` 与 `dsh-quick-phrases` 中各自复制一份，
-  前者缺少对 `setPointerCapture` 与 `hasPointerCapture` 的可选链防护。
+  前者缺少对 `setPointerCapture` 与 `hasPointerCapture` 的可选链防护；
+- 延迟面板加载原语 `createLazyPart` 与 `<LazyPanel>`，此前通过 `tools/dsh-plugin-ts` 模板分发到各插件仓库，
+  与 `scripts/build.mts` 生成的独立懒加载块（`client.panel.js` / `__DSH_LOAD_PANEL__`）配合使用。
 
 把这些原语收口到同一个零运行时依赖的共享包后，缺陷修复只需改动一次，消费者仍按构建期内联方式保持独立分发。
 
@@ -24,7 +26,8 @@
 | `./balanced-text` | `<BalancedText text={...} />` 渲染 `<span data-script="...">` 分段 | 仅 React |
 | `./title-marquee` | `useTitleMarquee` 悬停揭示裁剪标题、减少动态效果直跳与卸载清理 | 仅 React |
 | `./pointer-list-drag` | `dragIntent`、`dragPlacement`、`rowOffset` 与 `usePointerListDrag` | 仅 React |
-| `.` | 聚合再导出以上四个子路径 | 仅 React |
+| `./lazy-panel` | `createLazyPart`、`LazyPanel` 与对应类型（配合 `scripts/build.mts` 懒加载块） | 仅 React |
+| `.` | 聚合再导出以上五个子路径 | 仅 React |
 
 ## 分发：构建期内联
 
@@ -49,6 +52,11 @@ DSH 不为第三方插件提供共享运行时模块，因此消费者将本包�
   `dragPlacement` 在跨越相邻行精确一半高度时交换目标位置，并避免产生 `-0` 的 `snap`；
   Hook 统一使用可选链调用 `setPointerCapture` 与 `hasPointerCapture` / `releasePointerCapture`，在窗口失焦、
   `enabled` 或 `revision` 变化及卸载时释放捕获与动画帧，并在 `move` 结算前保持目标吸附预览。
+- **延迟面板加载生命周期**：
+  `createLazyPart` 在首次 `pointerdown` / `keydown` 或启动 5000ms 后触发一次 `prefetch` 并吞掉预取错误；
+  多个挂载点共享同一个进行中的 `load()` 请求；加载中延迟 300ms 才显示等待文案，避免本地快速到达时闪烁；
+  失败后展示 `load.failed` 与 `retry` 按钮以重新发起请求；`dispose()` 取消预取、忽略迟到响应，
+  并至多调用一次 `uninstall`。
 - **零宿主依赖**：源码与发布产物均不包含 `@deepseek-ai/*` 依赖或类型引用；
   改编自 DSH 的 `src/title-marquee.ts` 通过 `THIRD-PARTY-NOTICES.md` 的作用域注释声明归属。
 
@@ -60,6 +68,7 @@ DSH 不为第三方插件提供共享运行时模块，因此消费者将本包�
 | 跨文字标题平衡渲染 | `<BalancedText>` 输出连续的 `<span data-script="...">` 节点，`scriptBalanceCss` 可按需限定作用域前缀。 |
 | 悬停标题跑马灯 | 裁剪标题按帧以恒定速度揭示至右端，减少动态效果时直跳，触控忽略，`cancel()` 停帧不回卷，`leave()` 复位并清标记，卸载时取消挂起帧。 |
 | 列表拖拽排序 | 越界、阈值、半高交换、多行位移与边界夹紧符合几何契约；缺失指针捕获 API 的环境不抛异常；`blur`、参数变化与卸载均会取消拖拽；`move` 期间保持吸附且失败时清理预览。 |
+| 延迟面板加载 | 预取在首次交互或 5000ms 后触发一次，已释放实例不触发预取或安装迟到结果；并发挂载共享单次请求；等待满 300ms 显示 `loading`，失败后显示 `load.failed` 与 `retry`，重试成功后只安装一次并在 `dispose()` 时只卸载一次。 |
 | 类型与声明隔离 | `npm run check` 与 `npm pack --dry-run` 通过，`dist/**/*.d.ts` 不含 `@deepseek-ai/` 引用，第三方声明检查通过。 |
 
 安装与用法见 [README.zh.md](README.zh.md) 与 [README.md](README.md)。

@@ -24,3 +24,11 @@ export {
   type PointerListMove,
   type UsePointerListDragOptions,
 } from './pointer-list-drag.js'
+export {
+  createLazyPart,
+  LazyPanel,
+  type LazyPanelProps,
+  type LazyPart,
+  type PanelFile,
+  type RetryButtonProps,
+} from './lazy-panel.js'

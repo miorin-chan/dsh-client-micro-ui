@@ -1,7 +1,7 @@
 # @miorin/dsh-client-micro-ui
 
-Shared cross-script title balancing, title marquee, and pointer-capture list drag primitives
-for DeepSeek Harness client plugins.
+Shared cross-script title balancing, title marquee, pointer-capture list drag,
+and deferred panel loading primitives for DeepSeek Harness client plugins.
 
 This package bundles the small typography and pointer-interaction helpers that multiple plugins otherwise copy by hand.
 It ships zero runtime dependencies, marks `react` as an optional peer dependency, and never depends on `@deepseek-ai/*`.
@@ -27,6 +27,7 @@ npm install --save-dev @miorin/dsh-client-micro-ui
 | `@miorin/dsh-client-micro-ui/balanced-text` | `BalancedText`, `BalancedTextProps` | Yes |
 | `@miorin/dsh-client-micro-ui/title-marquee` | `useTitleMarquee`, `TitleMarqueeOptions`, `TitleMarqueeHandle` | Yes |
 | `@miorin/dsh-client-micro-ui/pointer-list-drag` | `dragIntent`, `dragPlacement`, `rowOffset`, `usePointerListDrag`, and types | Yes |
+| `@miorin/dsh-client-micro-ui/lazy-panel` | `createLazyPart`, `LazyPanel`, `PanelFile`, `LazyPart`, `RetryButtonProps`, `LazyPanelProps` | Yes |
 | `@miorin/dsh-client-micro-ui` | Re-exports all of the above | Yes |
 
 ## Usage
@@ -88,6 +89,34 @@ const drag = usePointerListDrag({
 
 // Inside each row:
 const translateY = drag.preview ? rowOffset(drag.preview, index) : 0
+```
+
+### Deferred panel loading
+
+Pairs with the lazy chunk (`client.panel.js` / `__DSH_LOAD_PANEL__`) emitted by `scripts/build.mts`.
+
+```tsx
+import type { ComponentType } from 'react'
+import {
+  createLazyPart,
+  LazyPanel,
+  type PanelFile,
+  type RetryButtonProps,
+} from '@miorin/dsh-client-micro-ui/lazy-panel'
+
+declare const __DSH_LOAD_PANEL__: PanelFile<{ Panel: ComponentType }>
+
+const part = createLazyPart(__DSH_LOAD_PANEL__, loaded => [loaded.Panel, () => {}])
+
+function Entry({
+  t,
+  Button,
+}: {
+  t: (key: 'loading' | 'load.failed' | 'retry') => string
+  Button: ComponentType<RetryButtonProps>
+}) {
+  return <LazyPanel part={part} t={t} Button={Button}>{Panel => <Panel />}</LazyPanel>
+}
 ```
 
 ## Development
