@@ -141,7 +141,7 @@ test('mountPluginStyle works with a real JSDOM document', () => {
     assert.equal(style.getAttribute('media'), 'screen')
     assert.equal(style.textContent, '.demo { display: block; }')
     dispose()
-    assert.equal(dom.window.document.head.querySelector('style'), null)
+    assert.ok(dom.window.document.head.querySelector('style') === null)
   } finally {
     dom.window.close()
   }
