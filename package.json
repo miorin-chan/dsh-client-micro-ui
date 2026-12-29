@@ -66,6 +66,10 @@
     "./style": {
       "types": "./dist/style.d.ts",
       "default": "./dist/style.js"
+    },
+    "./slash-command": {
+      "types": "./dist/slash-command.d.ts",
+      "default": "./dist/slash-command.js"
     }
   },
   "files": [

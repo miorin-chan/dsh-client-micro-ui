@@ -71,3 +71,22 @@ export {
 } from './keyboard.js'
 export { createPortal } from './portal.js'
 export { mountPluginStyle, type MountPluginStyleOptions } from './style.js'
+export {
+  createSlashCommandSource,
+  matchLeadingCommand,
+  stripLeadingCommand,
+  type CreateSlashCommandSourceOptions,
+  type LeadingCommandDraft,
+  type LeadingCommandMatch,
+  type SlashCommandCandidate,
+  type SlashCommandCandidateRequest,
+  type SlashCommandClaim,
+  type SlashCommandInvocation,
+  type SlashCommandOutcome,
+  type SlashCommandPick,
+  type SlashCommandSession,
+  type SlashCommandSource,
+  type SlashCommandSpec,
+  type SlashCommandSubmitEnvelope,
+  type StrippedLeadingCommandDraft,
+} from './slash-command.js'

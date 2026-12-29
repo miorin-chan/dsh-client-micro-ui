@@ -38,7 +38,8 @@
 | `./keyboard` | `isApplePlatform`、`isPrimaryModifier`、`isExclusiveModifier`、`hasAnyModifier`、`hasNoModifiers`、`isComposingEvent`、`observeModifier`、`observePrimaryModifier` | 无 |
 | `./portal` | `createPortal`（按调用解析 ESM / CJS / 嵌套 `default` 的 `react-dom` 模块形态） | React + `react-dom` |
 | `./style` | `mountPluginStyle`（按 `(doc.head, key ?? pluginId)` 引用计数挂载 `<style>`） | 无 |
-| `.` | 聚合再导出以上十二个子路径 | React + `react-dom` |
+| `./slash-command` | `createSlashCommandSource`、`matchLeadingCommand`、`stripLeadingCommand`（行首 `/<name> [content]` 命令源与语义草稿前缀剥离） | 无 |
+| `.` | 聚合再导出以上十三个子路径 | React + `react-dom` |
 
 ## 分发：构建期内联
 
@@ -51,8 +52,8 @@ DSH 不为第三方插件提供共享运行时模块，因此消费者将本包�
 
 ## 不变量
 
-- **纯逻辑子路径零 React 依赖**：`dist/script-runs.js`、`dist/device.js`、`dist/media.js`、
-  `dist/keyboard.js` 与 `dist/style.js` 在无 React 的宿主、脚本或构建工具中也可安全导入，
+- **纯逻辑子路径零 React 依赖**：`dist/script-runs.js`、`dist/device.js`、`dist/media.js`、`dist/keyboard.js`、
+  `dist/style.js` 与 `dist/slash-command.js` 在无 React 的宿主、脚本或构建工具中也可安全导入，
   产物不得出现任何 `react` 或 `react-dom` 导入。
 - **跨文字分段语义稳定**：中性字符（数字、空格、标点、组合记号）延续前一段；前导中性字符并入首个已分类段；
   纯中性或其它脚本归入 `other`。
@@ -83,6 +84,12 @@ DSH 不为第三方插件提供共享运行时模块，因此消费者将本包�
   销毁函数幂等且在计数归零时移除节点。
 - **零宿主依赖**：源码与发布产物均不包含 `@deepseek-ai/*` 依赖或类型引用；
   改编自 DSH 的 `src/title-marquee.ts` 通过 `THIRD-PARTY-NOTICES.md` 的作用域注释声明归属。
+- **行首带参斜杠命令契约**：
+  `createSlashCommandSource` 仅在 `position === 'leading'` 时暴露候选并校验命令名（`/^[a-z][a-z0-9-]*$/u`）唯一；
+  搜索仅匹配 `name` 与 `label`（忽略说明与参数提示），按精确、前缀、子串、子序列排序；菜单选择、
+  空格与草稿恢复统一返回 `CommandClaim`（带尾随空格），直接回车按完整命令名接管并拒绝不支持的附件或不可用状态；
+  `matchLeadingCommand` 与 `stripLeadingCommand` 只移除一个分隔单元（`\r\n` 或单个空白字符），保留后续正文缩进，
+  并拒绝外部命令芯片或落在前缀内的引用/引文范围。
 
 ## 成功标准
 
@@ -96,6 +103,7 @@ DSH 不为第三方插件提供共享运行时模块，因此消费者将本包�
 | 设备分类与媒体查询 | 手机、桌面、平板及未知设备返回预期平台；`PlatformIcon` 渲染四种独立 `aria-hidden` SVG 图标；`matchMedia` 缺失或抛错不抛异常，`useMediaQuery` 支持回退值与实时更新。 |
 | 键盘修饰键与组合输入 | 苹果与非苹果平台按规则解析主修饰键，自身按键标志位与 `AltGraph` 被正确校正；`observeModifier` 抑制重复通知、在指针输入时清除滞留状态并在 `dispose()` 后不再触发。 |
 | Portal 与样式挂载 | `createPortal` 兼容三种模块形态并仅在 `key` 已定义时透传，缺失时抛错；`mountPluginStyle` 在最小 DOM 桩（无 `querySelector`）上按 `(head, key)` 引用计数挂载、更新与幂等卸载。 |
-| 类型与声明隔离 | `npm run check` 与 `npm pack --dry-run` 通过，`dist/{script-runs,device,media,keyboard,style}.js` 不含 `react`/`react-dom` 导入，`dist/**/*.d.ts` 不含 `@deepseek-ai/` 引用，第三方声明检查通过。 |
+| 类型与声明隔离 | `npm run check` 与 `npm pack --dry-run` 通过，`dist/{script-runs,device,media,keyboard,style,slash-command}.js` 不含 `react`/`react-dom` 导入，`dist/**/*.d.ts` 不含 `@deepseek-ai/` 引用，第三方声明检查通过。 |
+| 行首斜杠命令源 | 非法/重名命令抛错；仅行首显示候选并按名称与标题排序匹配（说明与提示不命中）；菜单、空格、恢复与回车统一进入 `CommandClaim`，附件与不可用路径明确拒绝；剥离前缀后保留正文缩进并正确平移引用与引文偏移。 |
 
 安装与用法见 [README.zh.md](README.zh.md) 与 [README.md](README.md)。

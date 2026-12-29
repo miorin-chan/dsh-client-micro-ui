@@ -9,6 +9,7 @@ import * as keyboardExports from '../dist/keyboard.js'
 import * as mediaExports from '../dist/media.js'
 import * as platformIconExports from '../dist/platform-icon.js'
 import * as portalExports from '../dist/portal.js'
+import * as slashCommandExports from '../dist/slash-command.js'
 import * as styleExports from '../dist/style.js'
 import * as useMediaExports from '../dist/use-media.js'
 
@@ -20,6 +21,7 @@ const ZERO_REACT_FILES = [
   'media.js',
   'keyboard.js',
   'style.js',
+  'slash-command.js',
 ]
 
 async function collectDeclarations(dir: string): Promise<string[]> {
@@ -45,7 +47,7 @@ test('zero-react subpaths contain no react or react-dom imports', async () => {
 
 test('dist declarations leak no @deepseek-ai references and cover all subpaths', async () => {
   const declarations = await collectDeclarations(distDir)
-  assert.ok(declarations.length >= 13)
+  assert.ok(declarations.length >= 14)
   for (const file of declarations) {
     const content = await readFile(file, 'utf8')
     assert.doesNotMatch(content, /@deepseek-ai\//, `${file} must not reference @deepseek-ai/`)
@@ -77,4 +79,7 @@ test('index re-exports all 7 added subpaths identically', () => {
   assert.equal(indexExports.observePrimaryModifier, keyboardExports.observePrimaryModifier)
   assert.equal(indexExports.createPortal, portalExports.createPortal)
   assert.equal(indexExports.mountPluginStyle, styleExports.mountPluginStyle)
+  assert.equal(indexExports.createSlashCommandSource, slashCommandExports.createSlashCommandSource)
+  assert.equal(indexExports.matchLeadingCommand, slashCommandExports.matchLeadingCommand)
+  assert.equal(indexExports.stripLeadingCommand, slashCommandExports.stripLeadingCommand)
 })

@@ -35,6 +35,7 @@ npm install --save-dev @miorin/dsh-client-micro-ui
 | `@miorin/dsh-client-micro-ui/keyboard` | `isApplePlatform`, `isPrimaryModifier`, `isExclusiveModifier`, `hasAnyModifier`, `hasNoModifiers`, `isComposingEvent`, `observeModifier`, `observePrimaryModifier`, and types | No |
 | `@miorin/dsh-client-micro-ui/portal` | `createPortal` | Yes (`react-dom`) |
 | `@miorin/dsh-client-micro-ui/style` | `mountPluginStyle`, `MountPluginStyleOptions` | No |
+| `@miorin/dsh-client-micro-ui/slash-command` | `createSlashCommandSource`, `matchLeadingCommand`, `stripLeadingCommand`, and types | No |
 | `@miorin/dsh-client-micro-ui` | Re-exports all of the above | Yes (`react-dom`) |
 
 ## Usage
@@ -166,6 +167,24 @@ import { mountPluginStyle } from '@miorin/dsh-client-micro-ui/style'
 
 const unmount = mountPluginStyle('my-plugin', '.my-plugin { display: block; }')
 const node = createPortal(children, document.body)
+```
+
+### Leading slash commands
+
+```ts
+import { createSlashCommandSource, stripLeadingCommand } from '@miorin/dsh-client-micro-ui/slash-command'
+
+const source = createSlashCommandSource({
+  name: 'my-plugin',
+  commands: [{
+    name: 'sideby-note',
+    label: () => 'Send to Sideby Note',
+    hint: () => 'Write a note',
+    submit: ({ args }) => ({ kind: 'success', text: args }),
+  }],
+})
+
+const stripped = stripLeadingCommand({ text: '/sideby-note hello', references: [] }, 'sideby-note')
 ```
 
 ## Development

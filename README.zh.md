@@ -41,6 +41,9 @@ pnpm add -D @miorin/dsh-client-micro-ui
   按调用解析 ESM / CJS / 嵌套 `default` 的 `react-dom` 模块形态，仅在 `key !== undefined` 时透传 `key`。
 - `@miorin/dsh-client-micro-ui/style`：纯 TypeScript（零 React 依赖），导出 `mountPluginStyle`，
   按 `(doc.head, key ?? pluginId)` 引用计数挂载、更新与幂等移除 `<style>`（不调用 `querySelector`）。
-- `@miorin/dsh-client-micro-ui`：聚合再导出以上十二个子路径。
+- `@miorin/dsh-client-micro-ui/slash-command`：纯 TypeScript（零 React 依赖），导出 `createSlashCommandSource`、
+  `matchLeadingCommand`、`stripLeadingCommand` 与对应类型，供行首带参斜杠命令（`/<name> [content]`）统一处理候选筛选、
+  认领、恢复、附件拒绝与语义草稿前缀剥离。
+- `@miorin/dsh-client-micro-ui`：聚合再导出以上十三个子路径。
 
 完整示例与开发命令见 [README.md](README.md)。
