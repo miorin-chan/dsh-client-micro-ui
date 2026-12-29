@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-client-micro-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "description": "Shared cross-script title balancing, title marquee, pointer-capture list drag, and deferred panel loading primitives for DeepSeek Harness client plugins.",

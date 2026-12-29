@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.1 — 2026-12-28
+
+- Add `./lazy-panel` subpath for deferred client chunks.
+- Add `./device`, `./platform-icon`, `./media`, `./use-media`, `./keyboard`, `./portal`,
+  and `./style` subpath exports.
+- Replace `AbortSignal` with an explicit cleanup callback in `observeModifier`.
+
 ## 0.1.0
 
 - Initial release extracting shared client micro-UI primitives into subpath exports:
