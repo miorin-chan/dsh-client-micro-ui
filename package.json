@@ -3,14 +3,13 @@
   "version": "0.1.2",
   "license": "MIT",
   "type": "module",
-  "description": "Shared cross-script title balancing, title marquee, pointer-capture list drag, and deferred panel loading primitives for DeepSeek Harness client plugins.",
+  "description": "Deferred panel chunk loading and leading slash-command primitives for DeepSeek Harness client plugins.",
   "keywords": [
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "typography",
-    "marquee",
-    "drag",
+    "lazy-panel",
+    "slash-command",
     "react"
   ],
   "sideEffects": false,
@@ -19,53 +18,9 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./script-runs": {
-      "types": "./dist/script-runs.d.ts",
-      "default": "./dist/script-runs.js"
-    },
-    "./balanced-text": {
-      "types": "./dist/balanced-text.d.ts",
-      "default": "./dist/balanced-text.js"
-    },
-    "./title-marquee": {
-      "types": "./dist/title-marquee.d.ts",
-      "default": "./dist/title-marquee.js"
-    },
-    "./pointer-list-drag": {
-      "types": "./dist/pointer-list-drag.d.ts",
-      "default": "./dist/pointer-list-drag.js"
-    },
     "./lazy-panel": {
       "types": "./dist/lazy-panel.d.ts",
       "default": "./dist/lazy-panel.js"
-    },
-    "./device": {
-      "types": "./dist/device.d.ts",
-      "default": "./dist/device.js"
-    },
-    "./platform-icon": {
-      "types": "./dist/platform-icon.d.ts",
-      "default": "./dist/platform-icon.js"
-    },
-    "./media": {
-      "types": "./dist/media.d.ts",
-      "default": "./dist/media.js"
-    },
-    "./use-media": {
-      "types": "./dist/use-media.d.ts",
-      "default": "./dist/use-media.js"
-    },
-    "./keyboard": {
-      "types": "./dist/keyboard.d.ts",
-      "default": "./dist/keyboard.js"
-    },
-    "./portal": {
-      "types": "./dist/portal.d.ts",
-      "default": "./dist/portal.js"
-    },
-    "./style": {
-      "types": "./dist/style.d.ts",
-      "default": "./dist/style.js"
     },
     "./slash-command": {
       "types": "./dist/slash-command.d.ts",
@@ -78,7 +33,6 @@
     "README.zh.md",
     "DESIGN.md",
     "LICENSE",
-    "THIRD-PARTY-NOTICES.md",
     "CHANGELOG.md"
   ],
   "engines": {

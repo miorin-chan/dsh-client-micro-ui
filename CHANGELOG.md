@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.3
+
+- Remove the 11 host-neutral subpaths migrated to `@miorin/workbench-ui@0.1.1` without compatibility shims:
+  `./script-runs`, `./balanced-text`, `./title-marquee`, `./pointer-list-drag`, `./device`, `./platform-icon`,
+  `./media`, `./use-media`, `./keyboard`, `./portal`, and `./style`.
+- Remove `THIRD-PARTY-NOTICES.md` because no adapted third-party sources remain in this package.
+- Keep only `./lazy-panel`, `./slash-command`, and root `.` re-exporting both.
+
 ## 0.1.2 — 2026-12-29
 
 - Add `./slash-command` subpath with `createSlashCommandSource`, `matchLeadingCommand`,

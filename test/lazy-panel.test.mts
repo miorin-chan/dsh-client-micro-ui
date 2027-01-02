@@ -168,12 +168,10 @@ test('lazy-panel declarations leak no @deepseek-ai types and index re-exports it
   assert.equal(indexExports.createLazyPart, createLazyPart)
   assert.equal(indexExports.LazyPanel, LazyPanel)
 
-  const [lazyDts, indexDts, scriptRunsJs] = await Promise.all([
+  const [lazyDts, indexDts] = await Promise.all([
     readFile(join(distDir, 'lazy-panel.d.ts'), 'utf8'),
     readFile(join(distDir, 'index.d.ts'), 'utf8'),
-    readFile(join(distDir, 'script-runs.js'), 'utf8'),
   ])
   assert.doesNotMatch(lazyDts, /@deepseek-ai\//)
   assert.doesNotMatch(indexDts, /@deepseek-ai\//)
-  assert.doesNotMatch(scriptRunsJs, /['"]react(?:\/[^'"]*)?['"]/)
 })

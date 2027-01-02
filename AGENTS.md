@@ -8,7 +8,7 @@ Package-specific rules for `@miorin/dsh-client-micro-ui`, supplementing the encl
 - This package is a build-time library of shared client micro-UI primitives, not a DSH plugin.
   Keep it within the scope and invariants recorded in [DESIGN.md](DESIGN.md).
 - Keep zero runtime `dependencies`, zero `@deepseek-ai/*` imports or declaration leaks,
-  and keep `dist/script-runs.js` free of any `react` imports.
+  and keep `dist/slash-command.js` free of any `react` imports.
 
 ## Project documentation
 
